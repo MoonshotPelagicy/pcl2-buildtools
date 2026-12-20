@@ -93,9 +93,9 @@ $commit = ConvertTo-VbStringContent -Value $CommitHash -Description 'upstream co
 $modSecret = [System.IO.File]::ReadAllText($modSecretPath, $utf8NoBom)
 $modSecret = Replace-ExactOnce `
     -Text $modSecret `
-    -Old 'Public Const RestrictMcDownload As Boolean = True' `
-    -New 'Public Const RestrictMcDownload As Boolean = False' `
-    -Description 'RestrictMcDownload'
+    -Old 'Public Const HasDeveloperKey As Boolean = False' `
+    -New 'Public Const HasDeveloperKey As Boolean = True' `
+    -Description 'HasDeveloperKey'
 
 $modSecret = Replace-ExactOnce `
     -Text $modSecret `
@@ -142,13 +142,10 @@ $updateRegion = @'
     Public Sub UpdateReplace(ProcessId As Integer, OldFileName As String, NewFileName As String, TriggerRestart As Boolean)
     End Sub
 
-    ''' <summary>
-    ''' 确保 PathTemp/Latest.exe 是最新正式版的 PCL，它会被用于整合包打包。
-    ''' 如果不是，则下载一个。
-    ''' </summary>
-    Friend Sub DownloadLatestPCL(Optional LoaderToSyncProgress As LoaderBase = Nothing)
+    Friend Function DownloadLatestPCL(TargetBuildType As BuildTypes, LoaderToSyncProgress As LoaderBase) As String
         '注意：如果要自行实现这个功能，请换用另一个文件路径，以免与官方版本冲突
-    End Sub
+        Return $"{Paths.AppDataThenName}UpdateBase.{TargetBuildType}.exe"
+    End Function
 
 #End Region
 
@@ -176,7 +173,7 @@ $modSecret = Replace-ExactOnce `
 [System.IO.File]::WriteAllText($modBasePath, $modBase, $utf8NoBom)
 [System.IO.File]::WriteAllText($formMainPath, $formMain, $utf8NoBom)
 
-Write-Host 'Applied source patch: RestrictMcDownload = False.'
+Write-Host 'Applied source patch: HasDeveloperKey = True.'
 Write-Host 'Injected build-time fallbacks for OAuthClientId and CurseForgeAPIKey.'
 Write-Host "Recorded upstream commit: $CommitHash"
 Write-Host 'Removed the open-source startup information prompt.'

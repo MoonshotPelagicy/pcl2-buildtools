@@ -140,14 +140,16 @@
     ''' <summary>
     ''' 下载当前 GitHub Release 的 PCL，用于整合包导出。
     ''' </summary>
-    Friend Sub DownloadLatestPCL(Optional LoaderToSyncProgress As LoaderBase = Nothing)
+    Friend Function DownloadLatestPCL(TargetBuildType As BuildTypes, Optional LoaderToSyncProgress As LoaderBase = Nothing) As String
         If ServerConfig Is Nothing Then
             ServerLoader.WaitForExit(Input:=0, LoaderToSyncProgress:=LoaderToSyncProgress, IsForceRestart:=True)
         End If
         Dim DownloadUrl = GetUpdateDownloadUrl()
         If String.IsNullOrWhiteSpace(DownloadUrl) Then Throw New Exception("最新 Release 没有可用的 EXE 附件")
-        ModNet.NetDownloadByLoader(DownloadUrl, PathTemp & "Latest.exe", LoaderToSyncProgress, New FileChecker With {.MinSize = 1024 * 1024})
-    End Sub
+        Dim TargetPath = PathTemp & $"Latest.{TargetBuildType}.exe"
+        ModNet.NetDownloadByLoader(DownloadUrl, TargetPath, LoaderToSyncProgress, New FileChecker With {.MinSize = 1024 * 1024})
+        Return TargetPath
+    End Function
 
 #End Region
 

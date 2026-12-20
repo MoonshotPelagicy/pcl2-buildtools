@@ -165,7 +165,7 @@ jobs:
 
           Upstream commit: $env:UPSTREAM_COMMIT
 
-          Applied patch: ``RestrictMcDownload = False``.
+          Applied patch: ``HasDeveloperKey = True``.
           "@ | Set-Content -LiteralPath $notesPath -Encoding utf8
 
           $oldZipName = "PCL-$env:UPSTREAM_VERSION-patched.zip"
